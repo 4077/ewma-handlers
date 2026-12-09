@@ -2,7 +2,7 @@
     "name": "fed/ewma-handlers",
     "type": "ewma-module",
     "description": "ewma handlers",
-    "version": "0.4.1",
+    "version": "0.5.0",
     "authors": [
         {
             "name": "fed",
@@ -11,6 +11,8 @@
     ],
     "minimum-stability": "stable",
     "require": {
+        "php": ">=8.5",
+        "fed/ewma": "*",
         "fed/ewma-module-installer-plugin": "~0.0.1"
     }
 }

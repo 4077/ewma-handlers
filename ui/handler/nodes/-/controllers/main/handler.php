@@ -32,6 +32,8 @@ class Handler extends \Controller
 
         $nodeData = _j($node->data);
 
+        [$pathType, $cpUrl, $ideaUrl, $callTargetFound] = $this->getPathUrlData($nodeData['source']);
+
         $v->assign([
                        'NODE_ID'        => $node->id,
                        'DISABLED_CLASS' => $node->enabled ? '' : 'disabled',
@@ -53,6 +55,17 @@ class Handler extends \Controller
                            'fitInputToClosest' => '.container',
                            'content'           => $nodeData['mappings']
                        ]),
+                       'CP_URL'         => $cpUrl
+                           ? $this->c('\std\ui tag:view:a', [
+                               'attrs'   => [
+                                   'href'   => $cpUrl,
+                                   'class'  => 'cp_url link_button',
+                                   'hover'  => 'hover',
+                                   'target' => '_blank'
+                               ],
+                               'content' => '<i class="icon"></i>'
+                           ])
+                           : '',
                        'CP'             => $this->c('>cp:view', ['node' => $node])
                    ]);
 
@@ -100,5 +113,24 @@ class Handler extends \Controller
         $this->e('ewma/handlers/nodes/update', ['type' => 'handler'])->rebind(':reload');
 
         return $v;
+    }
+
+    private function getPathUrlData($handlerSource)
+    {
+        if ($handler = handlers()->get($handlerSource)) {
+            return [
+                'handler',
+                abs_url('cp/handlers/' . $handler->id),
+                false,
+                true
+            ];
+        } else {
+            return [
+                'handler',
+                false,
+                false,
+                false
+            ];
+        }
     }
 }

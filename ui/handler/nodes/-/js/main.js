@@ -18,6 +18,10 @@ var __nodeNs__ = "ewma_handlers_ui_handler_nodes";
 
             widget._clearCp();
 
+            $(".bar .container .buttons", widget.element).rebind("click", function (e) {
+                e.stopPropagation();
+            });
+
             $(".bar", widget.element).rebind("click", function (e) {
                 widget._openCp($(this), e);
 

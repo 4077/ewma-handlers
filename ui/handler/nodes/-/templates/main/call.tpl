@@ -8,6 +8,10 @@
                 <!-- / -->
             </div>
             <div class="path">{PATH_TXT}</div>
+            <div class="buttons">
+                {IDEA_URL}
+                {CP_URL}
+            </div>
             <div class="cb"></div>
         </div>
 

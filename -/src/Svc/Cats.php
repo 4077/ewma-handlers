@@ -13,6 +13,42 @@ class Cats extends \ewma\service\Service
     //
     //
 
+    private $catsByIdOrPath = [];
+
+    public function get($idOrPath)
+    {
+        if (!isset($this->catsByIdOrPath[$idOrPath])) {
+            if (is_numeric($idOrPath)) {
+                $this->catsByIdOrPath[$idOrPath] = \ewma\handlers\models\Cat::find($idOrPath);
+            } elseif (is_string($idOrPath)) {
+                $this->catsByIdOrPath[$idOrPath] = \ewma\handlers\models\Cat::where('path', $idOrPath)->orderBy('position')->first();
+            } else {
+                $this->catsByIdOrPath[$idOrPath] = false;
+            }
+        }
+
+        return $this->catsByIdOrPath[$idOrPath];
+    }
+
+    private $catsHandlers = [];
+
+    public function getCatHandlers($input)
+    {
+        if ($input instanceof \ewma\handlers\models\Cat) {
+            $cat = $input;
+        } else {
+            $cat = $this->get($input);
+        }
+
+        if($cat) {
+            if (!isset($this->catsHandlers[$cat->id])) {
+                $this->catsHandlers[$cat->id] = $cat->handlers()->orderBy('position')->get();
+            }
+
+            return $this->catsHandlers[$cat->id];
+        }
+    }
+
     public function getRootCat()
     {
         if (!$node = \ewma\handlers\models\Cat::where('parent_id', 0)->first()) {
@@ -72,7 +108,7 @@ class Cats extends \ewma\service\Service
 
     private function exportRecursion(\ewma\Data\Tree $tree, \ewma\handlers\models\Cat $cat)
     {
-        $handlers = $cat->handlers()->orderBy('position')->get();
+        $handlers = $this->getCatHandlers($cat);
         foreach ($handlers as $handler) {
             $this->exportOutput['handlers'][$cat->id][] = $this->svc->export($handler);
         }

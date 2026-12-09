@@ -9,6 +9,9 @@
             </div>
             <div class="source">{SOURCE_TXT}</div>
             <div class="mappings">{MAPPINGS_TXT}</div>
+            <div class="buttons">
+                {CP_URL}
+            </div>
             <div class="cb"></div>
         </div>
 

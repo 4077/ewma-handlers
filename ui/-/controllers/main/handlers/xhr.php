@@ -65,7 +65,7 @@ class Xhr extends \Controller
                             'discard_call' => $this->_abs(':delete|', ['handler' => $this->data['handler']])
                         ],
                         'pluginOptions' => [
-                            'resizable' => 'false'
+                            'resizable' => true,
                         ]
                     ]);
                 }

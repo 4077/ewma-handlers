@@ -195,11 +195,11 @@ class Renderer
 
                 foreach (a2f($this->handlerData) as $dataModifierPath => $dataModifierValue) {
                     if (is_scalar($dataModifierValue)) {
-                        $outputValue = str_replace('{' . $dataModifierPath . '}', $dataModifierValue, $outputValue);
+                        $outputValue = str_replace('{' . $dataModifierPath . '}', $dataModifierValue, (string)$outputValue);
                     }
                 }
 
-                $outputValue = preg_replace('/\{.+\}/', '', $outputValue);
+                $outputValue = preg_replace('/\{.+\}/', '', (string)$outputValue);
             }
 
             return $outputValue;

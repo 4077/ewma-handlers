@@ -32,6 +32,8 @@ class Call extends \Controller
 
         $nodeData = _j($node->data);
 
+        [$pathType, $cpUrl, $ideaUrl, $callTargetFound] = $this->getPathUrlData($nodeData['path']);
+
         $v->assign([
                        'NODE_ID'        => $node->id,
                        'DISABLED_CLASS' => $node->enabled ? '' : 'disabled',
@@ -44,6 +46,32 @@ class Call extends \Controller
                            'fitInputToClosest' => '.container',
                            'content'           => $nodeData['path']
                        ]),
+                       //
+                       'IDEA_URL'       => $ideaUrl
+                           ? $this->c('\std\ui tag:view:a', [
+                               'attrs'   => [
+                                   'href'   => $ideaUrl,
+                                   'class'  => 'idea_url link_button',
+                                   'hover'  => 'hover',
+                                   'target' => $pathType == 'handler' ? '_blank' : '_self'
+                               ],
+                               'content' => '<i class="icon"></i>'
+                           ])
+                           : '',
+                       'CP_URL'         => $cpUrl
+                           ? $this->c('\std\ui tag:view:a', [
+                               'attrs'   => [
+                                   'href'   => $cpUrl,
+                                   'class'  => 'cp_url link_button',
+                                   'hover'  => 'hover',
+                                   'target' => '_blank'
+                               ],
+                               'content' => '<i class="icon"></i>'
+                           ])
+                           : '',
+                       //
+                       //
+                       //
                        'CP'             => $this->c('>cp:view', ['node' => $node])
                    ]);
 
@@ -91,5 +119,68 @@ class Call extends \Controller
         $this->e('ewma/handlers/nodes/update', ['type' => 'call'])->rebind(':reload');
 
         return $v;
+    }
+
+    private function getPathUrlData($callPath) // double
+    {
+        if ('#' == substr($callPath, 0, 1)) {
+            $handlerSource = substr($callPath, 1);
+
+            if ($handler = handlers()->get($handlerSource)) {
+                return [
+                    'handler',
+                    abs_url('cp/handlers/' . $handler->id),
+                    false,
+                    true
+                ];
+            } else {
+                return [
+                    'handler',
+                    false,
+                    false,
+                    false
+                ];
+            }
+        } else {
+            if (false !== strpos($callPath, '|')) {
+                [$callPath, $instance] = explode('|', $callPath);
+            }
+
+            try {
+                $callPath = $this->_p($callPath);
+
+                $node = $this->n($callPath);
+
+                $nodeFilePath = $node->_nodeFilePath(false, 'controllers') . '.php';
+
+                if (file_exists($nodeFilePath)) {
+                    $fileContent = (string)read($nodeFilePath);
+
+                    [$path, $method, $args] = array_pad(explode(':', $callPath), 3, null);
+
+                    $methodPos = strpos($fileContent, 'function ' . $method . '(');
+
+                    $line = substr_count(substr($fileContent, 0, $methodPos), "\n") + 1;
+
+                    [$modulePath, $nodePath] = $this->app->paths->separateAbsPath($path);
+
+                    return [
+                        'method',
+                        abs_url('cp/modules/node/?path=' . $node->_module()->path . ' ' . $nodePath . '&type=controller'),
+                        'phpstorm://open/?app=' . $this->app->getAppName() . '&file=' . $nodeFilePath . '&line=' . $line,
+                        $line > 1
+                    ];
+                } else {
+                    return [
+                        'method',
+                        false,
+                        false,
+                        false
+                    ];
+                }
+            } catch (\Exception $exception) {
+
+            }
+        }
     }
 }

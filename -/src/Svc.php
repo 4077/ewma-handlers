@@ -38,24 +38,25 @@ class Svc extends \ewma\service\Service
 
     public function compileAll()
     {
-        clean_dir(abs_path('cache/handlers'));
-
         $handlers = \ewma\handlers\models\Handler::all();
 
         foreach ($handlers as $handler) {
-            $this->compile($handler);
+            $this->compile($handler, true);
         }
+
+        delete_dir(abs_path('cache/handlers'));
+        rename(abs_path('cache/handlers-tmp'), abs_path('cache/handlers'));
 
         $this->compileIdsByPaths();
 
         return count($handlers);
     }
 
-    public function compile(\ewma\handlers\models\Handler $handler)
+    public function compile(\ewma\handlers\models\Handler $handler, $tmpDir = false)
     {
         $compiler = new \ewma\handlers\Svc\Compiler;
 
-        awrite(abs_path('cache/handlers/id/' . $handler->id . '.php'), $compiler->compile($handler));
+        awrite(abs_path('cache/handlers' . ($tmpDir ? '-tmp' : '') . '/id/' . $handler->id . '.php'), $compiler->compile($handler));
     }
 
     public function compileSource($handlerSource)
@@ -93,18 +94,18 @@ class Svc extends \ewma\service\Service
         return $this->handlersCache[$handlerId];
     }
 
-    public function render($handlerSource, $data = [])
+    public function render($idOrPathOrHandler, $data = [])
     {
-        if (is_numeric($handlerSource)) {
-            $handlerId = $handlerSource;
+        if (is_numeric($idOrPathOrHandler)) {
+            $handlerId = $idOrPathOrHandler;
         }
 
-        if (is_string($handlerSource)) {
-            $handlerId = $this->getHandlerIdByPath($handlerSource);
+        if (is_string($idOrPathOrHandler)) {
+            $handlerId = $this->getHandlerIdByPath($idOrPathOrHandler);
         }
 
-        if ($handlerSource instanceof \ewma\handlers\models\Handler) {
-            $handlerId = $handlerSource->id;
+        if ($idOrPathOrHandler instanceof \ewma\handlers\models\Handler) {
+            $handlerId = $idOrPathOrHandler->id;
         }
 
         if (!empty($handlerId)) {
@@ -157,14 +158,14 @@ class Svc extends \ewma\service\Service
         }
     }
 
-    public function get($handlerSource)
+    public function get($idOrPath)
     {
-        if (is_numeric($handlerSource)) {
-            $handlerId = $handlerSource;
+        if (is_numeric($idOrPath)) {
+            $handlerId = $idOrPath;
         }
 
-        if (is_string($handlerSource)) {
-            $handlerId = $this->getHandlerIdByPath($handlerSource);
+        if (is_string($idOrPath)) {
+            $handlerId = $this->getHandlerIdByPath($idOrPath);
         }
 
         if (!empty($handlerId)) {

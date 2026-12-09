@@ -71,7 +71,7 @@ class Cp extends \Controller
                        ])
                    ]);
 
-        $this->css();
+        $this->css(':\js\jquery\ui icons');
 
         return $v;
     }

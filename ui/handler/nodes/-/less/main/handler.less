@@ -48,8 +48,8 @@
 
                 .txt {
                     padding: 8px;
-                    font-size: 11px;
-                    min-height: 11px;
+                    font-size: 13px;
+                    min-height: 13px;
                     min-width: 13px;
 
                     &.hover {
@@ -64,14 +64,73 @@
 
                 .txt {
                     padding: 8px;
-                    font-size: 11px;
-                    min-height: 11px;
+                    font-size: 13px;
+                    min-height: 13px;
                     min-width: 13px;
                     color: #ffb300;
 
                     &.hover {
                         text-decoration: underline;
                     }
+                }
+            }
+
+            > .buttons {
+                display: none;
+
+                position: absolute;
+                right: 0;
+                top: 0;
+
+                @buttonSize: 29px;
+
+                .link_button {
+                    display: block;
+                    cursor: pointer;
+                    float: left;
+                    width: @buttonSize;
+                    height: @buttonSize;
+
+                    position: relative;
+                    z-index: 3;
+
+                    &:last-child {
+                        border-radius: 0 3px 3px 0;
+                    }
+
+                    .icon {
+                        float: left;
+                        margin: (@buttonSize - 16px) / 2;
+                        width: 16px;
+                        height: 16px;
+                        background: url("../images/icons_ffffff.png") 16px 16px;
+                        opacity: 0.7;
+                    }
+
+                    &.idea_url {
+
+                        .icon {
+                            .ui-icon-extlink;
+                        }
+                    }
+
+                    &.cp_url {
+
+                        .icon {
+                            .ui-icon-newwin;
+                        }
+                    }
+
+                    &:hover {
+                        background-color: lighten(@handler_bg_color, 5%);
+                    }
+                }
+            }
+
+            &:hover {
+
+                .buttons {
+                    display: block;
                 }
             }
         }
