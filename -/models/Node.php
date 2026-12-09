@@ -2,7 +2,6 @@
 
 class Node extends \Model
 {
-    use \SleepingOwl\WithJoin\WithJoinTrait;
 
     protected $table = 'ewma_handlers_nodes';
 
